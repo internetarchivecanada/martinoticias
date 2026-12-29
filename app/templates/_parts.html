@@ -1,0 +1,45 @@
+{% macro searchbox(a, big=False) %}
+<form class="search{% if big %} big{% endif %}" method="get" action="./" role="search">
+  <label for="q">Search the headlines <span>(in Spanish)</span></label>
+  <div class="row">
+    <input id="q" type="search" name="q" value="{{ a.q }}" autocomplete="off">
+    {% if a.year %}<input type="hidden" name="year" value="{{ a.year }}">{% endif %}
+    {% if a.month %}<input type="hidden" name="month" value="{{ a.month }}">{% endif %}
+    {% if a.order %}<input type="hidden" name="order" value="{{ a.order }}">{% endif %}
+    <button type="submit">Search</button>
+  </div>
+  {% if big %}<p class="tip">All your words must be in the headline. Accents are optional. Put a phrase in quotes, <code>"damas de blanco"</code>, and add a star for any word ending, <code>apag*</code>.</p>
+  {% else %}<p class="tip"><a href="about#how-to-search">How to search</a>: quotes for a phrase, a star for any word ending.</p>{% endif %}
+</form>
+{% endmacro %}
+
+{% macro chart(rows, name) %}
+<nav class="chart" aria-label="{{ name }}">
+  <ol>
+    {% for r in rows %}<li>{% if r.href %}<a href="{{ r.href }}"{% if r.on %} aria-current="true"{% endif %}>{% else %}<span class="none">{% endif %}<span class="y">{{ r.label }}</span><span class="track" aria-hidden="true"><span class="bar p-{{ r.p }}"></span></span><span class="n">{{ r.n|n }}<span class="vh"> stories</span></span>{% if r.href %}</a>{% else %}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endmacro %}
+
+{% macro stories(items, dated=False) %}
+<ol class="stories">
+  {% for s in items %}
+  <li>
+    <a class="t" lang="es" href="{{ s.copy }}">{{ s.title }}</a>
+    <p class="m">{% if dated %}<span class="when">{{ month_name(s.month) }}</span> · {% endif %}Saved copy from {{ s.saved }} · <a href="{{ s.copies }}">All saved copies<span class="vh"> of “{{ s.plain }}”</span></a></p>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro gallery(items, row=false) %}
+<ul class="gallery{% if row %} row{% endif %}">
+  {% for s in items %}
+  <li><a href="{{ s.href }}">
+    {% if s.img %}<img src="{{ s.img }}" alt="" width="640" height="400" loading="lazy">{% else %}<span class="blank" aria-hidden="true"></span>{% endif %}
+    <span class="cap"><strong>{{ s.year }}</strong> <span>Home page saved {{ s.date }}</span></span>
+  </a></li>
+  {% endfor %}
+</ul>
+{% endmacro %}

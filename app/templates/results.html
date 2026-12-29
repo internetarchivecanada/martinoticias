@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% block title %}{% if a.q %}“{{ a.q }}” · {% endif %}{% if a.year %}{{ period }} · {% endif %}Martí Noticias Explorer{% endblock %}
+{% block main %}
+<section class="panel top">
+  <p class="kicker">Stories</p>
+  <h1>{{ total|n }} {{ "story" if total == 1 else "stories" }}{% if a.q %} for <q lang="es">{{ a.q }}</q>{% endif %}{% if a.year %} in {{ period }}{% endif %}</h1>
+  {{ parts.searchbox(a) }}
+  <ul class="filters" aria-label="Current search">
+    {% if a.q %}<li><a href="{{ link(q=None) }}">Remove the words <span lang="es">“{{ a.q }}”</span></a></li>{% endif %}
+    {% if a.month %}<li><a href="{{ link(month=None) }}">Show all of {{ a.year }}</a></li>{% endif %}
+    {% if a.year %}<li><a href="{{ link(year=None, month=None) }}">Show all years</a></li>{% endif %}
+    <li><a href="./">Start over</a></li>
+  </ul>
+</section>
+
+{% if year_bars|sum(attribute="n") %}
+<section class="panel">
+  <h2>{% if a.q %}Matches by year{% else %}Stories by year{% endif %}</h2>
+  {{ parts.chart(year_bars, "Years") }}
+  {% if month_bars|sum(attribute="n") %}
+  <h2 class="second">{{ a.year }}, month by month</h2>
+  {{ parts.chart(month_bars, "Months of " ~ a.year) }}
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="listhead">
+    <h2>{% if pages > 1 %}Page {{ a.page|n }} of {{ pages|n }}{% else %}Results{% endif %}</h2>
+    <p class="order">Order:
+      <a href="{{ link(order=None) }}"{% if not a.order %} aria-current="true"{% endif %}>Newest first</a>
+      <a href="{{ link(order='oldest') }}"{% if a.order %} aria-current="true"{% endif %}>Oldest first</a></p>
+  </div>
+  {% if not total %}
+  <p class="empty">No headline matches. Try fewer words, leave out accents and small words, or add a star to match any ending, as in <code>apag*</code>.{% if a.year %} You can also <a href="{{ link(year=None, month=None) }}">search all years</a>.{% endif %}</p>
+  {% endif %}
+  {% for name, items in groups %}
+  <h3>{{ name }}</h3>
+  {{ parts.stories(items) }}
+  {% endfor %}
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% if a.page > 1 %}<a href="{{ link(page=a.page - 1) }}">Previous</a>{% endif %}
+    {% for p in numbers %}{% if p is none %}<span class="gap">…</span>{% elif p == a.page %}<span class="here" aria-current="page"><span class="vh">Page </span>{{ p|n }}</span>{% else %}<a href="{{ link(page=p) }}"><span class="vh">Page </span>{{ p|n }}</a>{% endif %}{% endfor %}
+    {% if a.page < pages %}<a href="{{ link(page=a.page + 1) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

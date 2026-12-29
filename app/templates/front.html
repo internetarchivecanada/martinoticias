@@ -1,9 +1,13 @@
 {% extends "base.html" %}
+{% import "_parts.html" as parts %}
 {% block title %}Home page over the years · Martí Noticias Explorer{% endblock %}
 {% block main %}
-<h1>The home page over the years</h1>
-<p class="lede">One saved copy of the martinoticias.com home page from each year since 2002. Each opens in the Wayback Machine. For 2019 to 2022 it is the home page at radiotelevisionmarti.com, where the site lived then.</p>
-<ul class="front">
-  {% for ts in home %}<li><a href="{{ home_url(ts) }}"><strong>{{ ts[:4] }}</strong> <span>{{ human_date(ts) }}</span></a></li>{% endfor %}
-</ul>
+<section class="panel top">
+  <p class="kicker">2002–2026</p>
+  <h1>The home page over the years</h1>
+  <p class="lede">One saved copy of the martinoticias.com home page from each year since 2002. Each opens in the Wayback Machine. For 2019 to 2022 it is the home page at radiotelevisionmarti.com, where the site lived then.</p>
+</section>
+<section class="panel">
+  {{ parts.gallery(shots) }}
+</section>
 {% endblock %}

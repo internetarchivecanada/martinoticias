@@ -2,35 +2,39 @@
 """Martí Noticias Explorer: martinoticias.com articles the Wayback Machine saved.
 
 Every view has its own address (GET parameters) and real links, so it can be archived.
+The pages use no JavaScript.
 """
 import calendar
 import datetime
+import itertools
 import os
 import re
 import sqlite3
+import unicodedata
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from flask import Flask, Response, jsonify, redirect, render_template, request
+from markupsafe import Markup, escape
+
+from homepages import HOME, home_url
 
 app = Flask(__name__)
-DB = os.environ.get("MARTI_DB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "articles.sqlite")
+HERE = os.path.dirname(os.path.abspath(__file__))
+DB = os.environ.get("MARTI_DB") or os.path.join(HERE, "..", "data", "articles.sqlite")
 BASE = "https://wayback-labs.sf.archive.org/martinoticias/"
 # The studio serves the app under this path; set to "/" to run it on your own machine.
 ROOT = os.environ.get("BASE_PATH", "/martinoticias/")
+PACIFIC = ZoneInfo("America/Los_Angeles")
 PER_PAGE = 50
-# One saved copy of the home page from each year, from the Wayback Machine's index.
-HOME = ["20020526173627", "20030607194128", "20040707084411", "20050701080520", "20060702181103",
-        "20070710193948", "20080701041948", "20090701175545", "20100701115048", "20110105031635",
-        "20120605000836", "20130707101401", "20140611192335", "20150707072840", "20160702100008",
-        "20170701213839", "20180701033134", "20190602033503", "20200601003020", "20210601142746",
-        "20220601002506", "20230701073930", "20240701020951", "20250701004135", "20260707165844"]
-
-
-def home_url(ts):
-    # From late 2018 to 2023 the home page was at the Radio Televisión Martí address.
-    host = "https://www.radiotelevisionmarti.com/" if "2019" <= ts[:4] <= "2022" else "http://www.martinoticias.com/"
-    return "https://web.archive.org/web/%s/%s" % (ts, host)
+# Pictures of those home pages, made by tools/home_shots.py.
+SHOTS = {name[:4] for name in os.listdir(os.path.join(HERE, "static", "home"))} \
+    if os.path.isdir(os.path.join(HERE, "static", "home")) else set()
+# The topic strip: a label in Spanish and the search it runs.
+TOPICS = [("Cuba", "cuba"), ("Derechos humanos", '"derechos humanos"'), ("Presos políticos", '"presos políticos"'),
+          ("Damas de Blanco", '"damas de blanco"'), ("Apagones", "apag*"), ("Migración", "migra*"),
+          ("Economía", "econom*"), ("Estados Unidos", "eeuu"), ("Venezuela", "venezuela"), ("Béisbol", "beisbol")]
+_cache = {}
 
 
 def query(sql, args=()):
@@ -43,6 +47,15 @@ def query(sql, args=()):
 
 def meta():
     return dict(query("SELECT k, v FROM meta"))
+
+
+def cached(key, make):
+    """Keep a value until the index is rebuilt or the day changes."""
+    stamp = (meta()["built"], datetime.datetime.now(PACIFIC).date())
+    hit = _cache.get(key)
+    if not hit or hit[0] != stamp:
+        hit = _cache[key] = (stamp, make())
+    return hit[1]
 
 
 def human_date(ts):
@@ -58,16 +71,126 @@ def years():
     return query("SELECT month/100, sum(n) FROM months GROUP BY 1 ORDER BY 1")
 
 
+def fold(text):
+    """Lower case, without accents: how the search index compares words."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
+
+
+def parse(q):
+    """Search text -> (full-text query, words to mark, word beginnings to mark).
+
+    Plain words must all appear. "Quoted words" must appear together. A word ending in *
+    matches any ending. Only letters, digits and _ from the visitor reach the query, each
+    inside double quotes, so nothing typed can be read as a search operator.
+    """
+    parts, words, starts = [], set(), set()
+    for phrase, word, star in re.findall(r'"([^"]*)"|(\w+)(\*?)', q)[:20]:
+        inner = re.findall(r"\w+", phrase)[:10]
+        if inner:
+            parts.append('"%s"' % " ".join(inner))
+            words.update(fold(w) for w in inner)
+        elif word and star and len(word) > 1:
+            parts.append('"%s"*' % word)
+            starts.add(fold(word))
+        elif word:
+            parts.append('"%s"' % word)
+            words.add(fold(word))
+    return " ".join(parts), words, starts
+
+
+def marked(title, words, starts):
+    """The headline with the words that matched the search inside <mark>."""
+    if not words and not starts:
+        return title
+    out = []
+    for piece in re.split(r"(\w+)", title):
+        folded = fold(piece)
+        hit = piece and (folded in words or any(folded.startswith(s) for s in starts))
+        out.append(Markup("<mark>%s</mark>") % piece if hit else escape(piece))
+    return Markup("").join(out)
+
+
+def where(q, year=None, month=None):
+    """The WHERE clause, built from fixed text only, and its bound values."""
+    clauses, args = [], []
+    fts = parse(q)[0]
+    if fts:
+        clauses.append("id IN (SELECT rowid FROM search WHERE search MATCH ?)")
+        args.append(fts)
+    if year:
+        clauses.append("month BETWEEN ? AND ?")
+        args += [year * 100 + (month or 1), year * 100 + (month or 12)]
+    return (" WHERE " + " AND ".join(clauses) if clauses else ""), args
+
+
+def counts(q, year=None):
+    """Stories per year, or per month of one year, that match the search."""
+    clause, args = where(q, year)
+    unit = "month % 100" if year else "month / 100"
+    return dict(query("SELECT " + unit + ", count(*) FROM articles" + clause + " GROUP BY 1", args))
+
+
+def bars(items, link, current):
+    """Rows for a bar chart: label, count, bar length 0-100, link, whether it is the current one."""
+    top = max([n for _, _, n in items] + [1])
+    return [{"label": label, "n": n, "p": max(1, round(100 * n / top)) if n else 0,
+             "href": link(key) if n else None, "on": key == current} for key, label, n in items]
+
+
+def search(q, year, month, order, page):
+    clause, args = where(q, year, month)
+    total = query("SELECT count(*) FROM articles" + clause, args)[0][0]
+    direction = "ASC" if order == "oldest" else "DESC"
+    rows = query("SELECT title, month, ts, url FROM articles" + clause +
+                 " ORDER BY month %s, id %s LIMIT ? OFFSET ?" % (direction, direction),
+                 args + [PER_PAGE, (page - 1) * PER_PAGE])
+    return total, rows
+
+
+def story(row, words=(), starts=()):
+    title, month, ts, url = row
+    return {"title": marked(title, words, starts), "plain": title, "month": month, "saved": human_date(ts),
+            "copy": "https://web.archive.org/web/%s/%s" % (ts, url), "copies": "https://web.archive.org/web/*/" + url}
+
+
+def topics():
+    def make():
+        return [(label, q, query("SELECT count(*) FROM search WHERE search MATCH ?", (parse(q)[0],))[0][0])
+                for label, q in TOPICS]
+    return cached("topics", make)
+
+
+def this_month():
+    """One story from this calendar month in each earlier year; the pick changes daily."""
+    def make():
+        today = datetime.datetime.now(PACIFIC).date()
+        picks = []
+        for year, _ in reversed(years()):
+            if year >= today.year:
+                continue
+            rows = query("SELECT title, month, ts, url FROM articles WHERE month = ? AND length(title) BETWEEN 40 AND 110 "
+                         "ORDER BY ((id + ?) * 2654435761) % 1000003 LIMIT 1", (year * 100 + today.month, today.toordinal()))
+            picks += [story(r) for r in rows]
+        return today.month, picks[:8]
+    return cached("this_month", make)
+
+
+def shots(stamps):
+    return [{"ts": ts, "year": ts[:4], "date": human_date(ts), "href": home_url(ts),
+             "img": "static/home/%s.jpg" % ts[:4] if ts[:4] in SHOTS else None} for ts in stamps]
+
+
 app.jinja_env.filters["n"] = lambda n: "{:,}".format(n or 0)
-app.jinja_env.globals.update(human_date=human_date, home_url=home_url, month_name=month_name, calendar=calendar)
+app.jinja_env.globals.update(month_name=month_name, calendar=calendar)
 
 
 @app.context_processor
 def inject():
-    built = datetime.datetime.fromisoformat(meta()["built"]).astimezone(ZoneInfo("America/Los_Angeles"))
+    built = datetime.datetime.fromisoformat(meta()["built"]).astimezone(PACIFIC)
     text = "%s %d, %d, %s %s" % (calendar.month_name[built.month], built.day, built.year,
                                 built.strftime("%-I:%M %p"), built.tzname())
-    return {"root": ROOT, "updated_iso": built.isoformat(timespec="minutes"), "updated_txt": text}
+    return {"root": ROOT, "updated_iso": built.isoformat(timespec="minutes"), "updated_txt": text,
+            "topics": topics(), "a": {"q": ""}}
 
 
 def number(name, low, high):
@@ -77,44 +200,15 @@ def number(name, low, high):
     return None
 
 
-def match(q):
-    """The WHERE condition and value for the search words, or None when there are none."""
-    words = re.findall(r"\w+", q)[:20]
-    if not words:
-        return None
-    return "id IN (SELECT rowid FROM search WHERE search MATCH ?)", " ".join('"%s"' % w for w in words)
-
-
-def counts(q, year=None):
-    """Stories per year, or per month of one year, that match the search words."""
-    found = match(q)
-    unit = "month % 100" if year else "month / 100"
-    where = [found[0]] if found else []
-    args = [found[1]] if found else []
-    if year:
-        where.append("month BETWEEN ? AND ?")
-        args += [year * 100 + 1, year * 100 + 12]
-    clause = " WHERE " + " AND ".join(where) if where else ""
-    return dict(query("SELECT " + unit + ", count(*) FROM articles" + clause + " GROUP BY 1", args))
-
-
-def search(q, year, month, order, page):
-    where, args = [], []
-    found = match(q)
-    if found:
-        where.append(found[0])
-        args.append(found[1])
-    if year:
-        low, high = (year * 100 + month,) * 2 if month else (year * 100 + 1, year * 100 + 12)
-        where.append("month BETWEEN ? AND ?")
-        args += [low, high]
-    clause = " WHERE " + " AND ".join(where) if where else ""
-    total = query("SELECT count(*) FROM articles" + clause, args)[0][0]
-    direction = "ASC" if order == "oldest" else "DESC"
-    rows = query("SELECT title, month, ts, url FROM articles" + clause +
-                 " ORDER BY month %s, id %s LIMIT ? OFFSET ?" % (direction, direction),
-                 args + [PER_PAGE, (page - 1) * PER_PAGE])
-    return total, rows
+def page_numbers(page, pages):
+    """Page numbers to offer, with None where some are left out."""
+    keep = sorted({1, pages} | {p for p in range(page - 2, page + 3) if 1 <= p <= pages})
+    out = []
+    for p in keep:
+        if out and p - out[-1] > 1:
+            out.append(None)
+        out.append(p)
+    return out
 
 
 @app.route("/")
@@ -124,27 +218,55 @@ def index():
          "page": number("page", 1, 999999) or 1}
     if not a["year"]:
         a["month"] = None
-    total, rows = search(a["q"], a["year"], a["month"], a["order"], a["page"])
-    pages = max(1, -(-total // PER_PAGE))
 
     def link(**over):
         d = {k: v for k, v in {**a, "page": None, **over}.items() if v}
         return "./" + ("?" + urlencode(d) if d else "")
 
     per_year = counts(a["q"])
-    months = sorted(counts(a["q"], a["year"]).items()) if a["year"] else []
-    return render_template("index.html", a=a, total=total, rows=rows, pages=pages, link=link,
-                           years=[(y, per_year.get(y, 0)) for y, _ in years()], months=months, meta=meta())
+    year_bars = bars([(y, str(y), per_year.get(y, 0)) for y, _ in years()],
+                     lambda y: link(year=y, month=None), a["year"])
+    if not a["q"] and not a["year"]:
+        latest = [story(r) for r in query("SELECT title, month, ts, url FROM articles ORDER BY month DESC, id DESC LIMIT 8")]
+        month, picks = this_month()
+        every = shots(HOME)
+        return render_template("index.html", a=a, meta=meta(), year_bars=year_bars, latest=latest,
+                               month=calendar.month_name[month], picks=picks, span=years(),
+                               shots=[every[2], every[8], every[13], every[22]], shot_count=len(HOME))
+
+    total, rows = search(a["q"], a["year"], a["month"], a["order"], a["page"])
+    pages = max(1, -(-total // PER_PAGE))
+    _, words, starts = parse(a["q"])
+    groups = [(month_name(m), [story(r, words, starts) for r in rs])
+              for m, rs in itertools.groupby(rows, key=lambda r: r[1])]
+    month_bars = []
+    if a["year"]:
+        per_month = counts(a["q"], a["year"])
+        month_bars = bars([(m, calendar.month_abbr[m], per_month.get(m, 0)) for m in range(1, 13)],
+                          lambda m: link(month=m), a["month"])
+    period = ("%s %d" % (calendar.month_name[a["month"]], a["year"]) if a["month"] else str(a["year"])) if a["year"] else ""
+    return render_template("results.html", a=a, period=period, total=total, groups=groups, pages=pages, link=link,
+                           numbers=page_numbers(a["page"], pages), year_bars=year_bars, month_bars=month_bars)
 
 
 @app.route("/front-pages")
 def front_pages():
-    return render_template("front.html", home=HOME)
+    return render_template("front.html", shots=shots(HOME))
 
 
 @app.route("/about")
 def about():
     return render_template("about.html", meta=meta(), years=years())
+
+
+@app.route("/random")
+def random_story():
+    """Send the visitor to the saved copy of a story picked at random."""
+    ts, url = query("SELECT ts, url FROM articles WHERE id >= abs(random()) % (SELECT max(id) FROM articles) "
+                    "ORDER BY id LIMIT 1")[0]
+    response = redirect("https://web.archive.org/web/%s/%s" % (ts, url), 302)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/healthz")
@@ -159,6 +281,7 @@ def healthz():
 @app.route("/sitemap.xml")
 def sitemap():
     urls = [BASE, BASE + "front-pages", BASE + "about"]
+    urls += [BASE + "?" + urlencode({"q": q}).replace("&", "&amp;") for _, q in TOPICS]
     for (m,) in query("SELECT month FROM months ORDER BY 1"):
         if m % 100 and (BASE + "?year=%d" % (m // 100)) not in urls:
             urls.append(BASE + "?year=%d" % (m // 100))

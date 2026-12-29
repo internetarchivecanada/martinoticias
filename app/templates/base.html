@@ -12,18 +12,40 @@
 <body>
 <a class="skip" href="{{ request.full_path.lstrip('/').rstrip('?') or './' }}#main">Skip to content</a>
 <header class="site">
-  <a href="https://archive.org/"><img src="static/internet-archive.png" alt="Internet Archive" width="41" height="40"></a>
-  <a href="https://archive.org/details/democracys-library"><img src="static/democracys-library.png" alt="Democracy's Library" width="40" height="40"></a>
-  <a class="ttl" href="./">Martí Noticias Explorer</a>
-  <nav aria-label="Main"><a href="./">Stories</a><a href="front-pages">Home page over the years</a><a href="about">About</a></nav>
+<div class="ia">
+  <div class="wrap">
+    <a href="https://archive.org/"><img src="static/internet-archive.png" alt="Internet Archive" width="31" height="30"></a>
+    <a href="https://archive.org/details/democracys-library"><img src="static/democracys-library.png" alt="Democracy's Library" width="30" height="30"></a>
+    <p>An archive explorer from the Internet Archive. Not the official site.</p>
+  </div>
+</div>
+<div class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="b1">Martí Noticias</span> <span class="b2">Explorer</span></a>
+    <nav aria-label="Main">
+      <a href="./"{% if request.path == "/" %} aria-current="page"{% endif %}>Stories</a>
+      <a href="front-pages"{% if request.path == "/front-pages" %} aria-current="page"{% endif %}>Home page over the years</a>
+      <a href="about"{% if request.path == "/about" %} aria-current="page"{% endif %}>About</a>
+    </nav>
+  </div>
+</div>
 </header>
-<main id="main">
+<nav class="topics" aria-label="Topics">
+  <div class="wrap">
+    <ul>
+      {% for label, q, n in topics %}<li><a lang="es" href="./?{{ {'q': q}|urlencode }}"{% if a.q == q %} aria-current="true"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</nav>
+<main id="main" class="wrap">
 {% block main %}{% endblock %}
 </main>
 <footer class="site">
+  <div class="wrap">
   <p>A Wayback Machine Labs experiment, Internet Archive.</p>
   <p>News stories from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, saved by the <a href="https://web.archive.org/">Wayback Machine</a> of the <a href="https://archive.org/">Internet Archive</a>, part of <a href="https://archive.org/details/democracys-library">Democracy's Library</a>.</p>
-  <p>An experiment from Democracy's Library at the Internet Archive; not an official publication of Radio and Television Martí, the U.S. Agency for Global Media or the U.S. government.</p>
+  <p>An explorer from Democracy's Library at the Internet Archive; not an official publication of Radio and Television Martí, the U.S. Agency for Global Media or the U.S. government.</p>
   <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
   <p>Feedback? <a href="mailto:info@archive.org?subject=Democracy%27s%20Library%20Explorer">Email us</a></p>
   <p>Last updated <time datetime="{{ updated_iso }}">{{ updated_txt }}</time></p>
@@ -33,6 +55,7 @@
   <time datetime="2026-12-28">December 28, 2026</time> by automated tests and manual review.
 </p>
 <!-- /explorer-checks:note -->
+  </div>
 </footer>
 </body>
 </html>

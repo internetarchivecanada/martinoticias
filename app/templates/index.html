@@ -1,41 +1,41 @@
 {% extends "base.html" %}
-{% block title %}{% if a.year %}{% if a.month %}{{ calendar.month_name[a.month] }} {% endif %}{{ a.year }} · {% endif %}{% if a.q %}“{{ a.q }}” · {% endif %}Martí Noticias Explorer{% endblock %}
+{% import "_parts.html" as parts %}
 {% block main %}
-<h1>Martí Noticias Explorer</h1>
-<p class="lede">Search {{ meta.total|int|n }} news stories from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, the Radio and Television Martí site for Cuba. The <a href="https://web.archive.org/">Wayback Machine</a> saved these pages.</p>
-<form class="f" method="get" action="./" role="search">
-  <label>Words in the headline (Spanish)
-    <input type="search" name="q" value="{{ a.q }}" placeholder="apagón, Damas de Blanco, balseros"></label>
-  <label>Year
-    <select name="year"><option value="">All years</option>
-      {% for y, n in years %}<option value="{{ y }}"{% if y == a.year %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
-  <label>Order
-    <select name="order"><option value="">Newest first</option><option value="oldest"{% if a.order %} selected{% endif %}>Oldest first</option></select></label>
-  <button type="submit">Search</button>
-</form>
-<nav class="years" aria-label="Years">
-  {% for y, n in years %}<a href="{{ link(year=y, month=None) }}"{% if y == a.year %} aria-current="true"{% endif %}><strong>{{ y }}</strong> <span>{{ n|n }}</span></a>{% endfor %}
-</nav>
-{% if months %}
-<nav class="years" aria-label="Months of {{ a.year }}">
-  {% for m, n in months %}<a href="{{ link(month=m) }}"{% if m == a.month %} aria-current="true"{% endif %}><strong>{{ calendar.month_abbr[m] }}</strong> <span>{{ n|n }}</span></a>{% endfor %}
-</nav>
-{% endif %}
-<h2>{{ total|n }} {{ "story" if total == 1 else "stories" }}</h2>
-{% if a.q or a.year %}<p><a href="./">Clear the search and filters</a></p>{% endif %}
-<ol class="res">
-  {% for title, month, ts, url in rows %}
-  <li>
-    <a class="t" lang="es" href="https://web.archive.org/web/{{ ts }}/{{ url }}">{{ title }}</a>
-    <div class="m">Published by about {{ month_name(month) }} · saved copy from {{ human_date(ts) }}</div>
-  </li>
-  {% endfor %}
-</ol>
-{% if pages > 1 %}
-<nav class="pager" aria-label="Pages">
-  {% if a.page > 1 %}<a href="{{ link(page=a.page - 1) }}">Previous</a>{% endif %}
-  <span>Page {{ a.page|n }} of {{ pages|n }}</span>
-  {% if a.page < pages %}<a href="{{ link(page=a.page + 1) }}">Next</a>{% endif %}
-</nav>
-{% endif %}
+<section class="hero">
+  <p class="kicker">From the Wayback Machine</p>
+  <h1>Martí Noticias Explorer</h1>
+  <p class="lede">Search {{ meta.total|int|n }} news stories from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, the Radio and Television Martí site for Cuba. The <a href="https://web.archive.org/">Wayback Machine</a> saved these pages.</p>
+  {{ parts.searchbox(a, big=True) }}
+  <dl class="facts">
+    <div><dt>Stories</dt><dd>{{ meta.total|int|n }}</dd></div>
+    <div><dt>Years of stories</dt><dd>{{ span[0][0] }}–{{ span[-1][0] }}</dd></div>
+    <div><dt>Home pages since 2002</dt><dd>{{ shot_count }}</dd></div>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Stories by year</h2>
+  <p class="sub">Choose a year to browse it month by month.</p>
+  {{ parts.chart(year_bars, "Stories by year") }}
+</section>
+
+<div class="cols">
+  <section class="panel">
+    <h2>Latest saved stories</h2>
+    {{ parts.stories(latest, dated=True) }}
+    <p class="more"><a href="./?year={{ span[-1][0] }}">All stories from {{ span[-1][0] }}</a></p>
+  </section>
+  <section class="panel">
+    <h2>{{ month }} in earlier years</h2>
+    {{ parts.stories(picks, dated=True) }}
+    <p class="more"><a href="random" rel="nofollow">Open a story picked at random</a></p>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>The home page over the years</h2>
+  <p class="sub">How the site looked, from saved copies of its home page.</p>
+  {{ parts.gallery(shots, true) }}
+  <p class="more"><a href="front-pages">See all {{ shot_count }} years</a></p>
+</section>
 {% endblock %}

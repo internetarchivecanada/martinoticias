@@ -15,8 +15,30 @@ import sqlite3
 import sys
 from urllib.parse import unquote, urlsplit
 
-# Addresses are lower case; these are always written in capitals.
-CAPITALS = {"eeuu": "EEUU", "onu": "ONU", "oea": "OEA", "ue": "UE", "etecsa": "ETECSA", "unpacu": "UNPACU"}
+# Addresses are lower case. These words are always written with capitals: acronyms, countries,
+# cities and well-known surnames. Words that are also ordinary Spanish words are left out.
+CAPITALS = {
+    "alemania": "Alemania", "bayamo": "Bayamo", "biden": "Biden", "bogotá": "Bogotá",
+    "bolivia": "Bolivia", "brasil": "Brasil", "bush": "Bush", "camaguey": "Camaguey", "camagüey": "Camagüey",
+    "canadá": "Canadá", "caracas": "Caracas", "caribe": "Caribe", "castro": "Castro", "centroamérica": "Centroamérica",
+    "chavez": "Chavez", "chile": "Chile", "china": "China", "chávez": "Chávez", "cia": "CIA",
+    "cidh": "CIDH", "cienfuegos": "Cienfuegos", "clinton": "Clinton", "colombia": "Colombia", "covid": "COVID",
+    "cuba": "Cuba", "díaz-canel": "Díaz-Canel", "ecuador": "Ecuador", "ee": "EE", "eeuu": "EEUU",
+    "españa": "España", "etecsa": "ETECSA", "europa": "Europa", "fariñas": "Fariñas", "fbi": "FBI",
+    "fidel": "Fidel", "florida": "Florida", "francia": "Francia", "guaidó": "Guaidó", "guantanamo": "Guantanamo",
+    "guantánamo": "Guantánamo", "guatemala": "Guatemala", "habana": "Habana", "haiti": "Haiti", "haití": "Haití",
+    "hialeah": "Hialeah", "holguin": "Holguin", "holguín": "Holguín", "honduras": "Honduras", 
+    "israel": "Israel", "italia": "Italia", "japón": "Japón", "kremlin": "Kremlin",
+    "latinoamérica": "Latinoamérica", "madrid": "Madrid", "maduro": "Maduro", "managua": "Managua", "mariel": "Mariel",
+    "marti": "Marti", "martí": "Martí", "menéndez": "Menéndez", "mexico": "Mexico",
+    "miami": "Miami", "moscú": "Moscú", "méxico": "México", "nicaragua": "Nicaragua", "obama": "Obama",
+    "oea": "OEA", "onu": "ONU", "ortega": "Ortega", "otan": "OTAN", "panama": "Panama",
+    "panamá": "Panamá", "paraguay": "Paraguay", "payá": "Payá", "pentágono": "Pentágono", "putin": "Putin",
+    "raúl": "Raúl", "rusia": "Rusia", "siria": "Siria", "sudamérica": "Sudamérica", "texas": "Texas",
+    "trump": "Trump", "ucrania": "Ucrania", "ue": "UE", "unpacu": "UNPACU", "uruguay": "Uruguay",
+    "uu": "UU", "varadero": "Varadero", "vaticano": "Vaticano", "venezuela": "Venezuela", "washington": "Washington",
+    "york": "York",
+}
 PATH = re.compile(r"^/(?:a|content)/(?:([^/]+)/)?(\d{1,8})\.html$")
 
 

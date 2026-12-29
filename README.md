@@ -14,7 +14,10 @@ Served at <https://wayback-labs.sf.archive.org/martinoticias/> (Wayback Machine 
   the article address. The month is an estimate: article numbers rise over time, so a story
   was published no later than the first save of any higher number. Output is SQLite with a
   full-text index.
-- `app/app.py` is a Flask app: search, year and month browsing, home page copies, About, sitemap.
+- `app/app.py` is a Flask app: search (words, "phrases", word* endings), year and month charts,
+  home page pictures, About, sitemap. The pages use no JavaScript; `app/static/style.css` follows the look of
+  martinoticias.com.
+- `tools/home_shots.py` takes the home page pictures in `app/static/home/` (needs Playwright).
 - `tools/make_cover.py` draws the tile's cover (the image lives in the `waybacklabs` repo).
 
 Built in December 2026 by Claude (Anthropic), working in Claude Code at the direction of
