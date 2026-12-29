@@ -52,8 +52,15 @@ def headline(slug):
             return words[:i] + ch.upper() + words[i + 1:]
 
 
+def same_page(url):
+    """What the Wayback Machine treats as one address: host without www or port, and path, in any case."""
+    parts = urlsplit(url)
+    return (parts.hostname or "").removeprefix("www.") + unquote(parts.path).lower()
+
+
 def read(cdxdir):
     best = {}  # id -> [first_ts, headline, ts_of_link, url_of_link]
+    plain = set()  # addresses saved with nothing after the path
     for path in sorted(glob.glob(os.path.join(cdxdir, "*.gz"))):
         with gzip.open(path, "rt", encoding="utf-8", errors="replace") as fh:
             for line in fh:
@@ -64,6 +71,8 @@ def read(cdxdir):
                 m = PATH.match(urlsplit(url).path)
                 if not m:
                     continue
+                if not re.search(r"[?#]", url.rstrip("?")):
+                    plain.add(same_page(url))
                 num = int(m.group(2))
                 title = headline(m.group(1)) if m.group(1) else None
                 cur = best.get(num)
@@ -74,6 +83,13 @@ def read(cdxdir):
                 # Prefer an address that carries the headline, then the earliest save.
                 if title and (cur[1] is None or ts < cur[2]):
                     cur[1:] = [title, ts, url]
+    # Tracking suffixes (?utm_source=, ?nocache=) are filed as separate addresses, each with few
+    # copies. Drop the suffix when the plain address was saved too; otherwise keep it.
+    for cur in best.values():
+        url = cur[3].rstrip("?")
+        if same_page(url) in plain:
+            url = re.split(r"[?#]", url, maxsplit=1)[0]
+        cur[3] = url
     return best
 
 
