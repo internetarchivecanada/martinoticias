@@ -1,11 +1,13 @@
 # Security and accessibility checks
 
-**Status: passing.** All three checks passed on 2026-12-28 at commit `cbd5d75bac`. Nothing is open. Advisory items below are optional.
+**Status: passing.** All three checks passed on 2026-12-28 at commit `ae8dfac096`. Nothing is open. Advisory items below are optional.
+
+> The checkout had uncommitted changes when this ran, so it describes a working tree, not a commit.
 
 | | |
 |---|---|
 | Explorer | https://github.com/internetarchivecanada/martinoticias |
-| Commit | `cbd5d75bac` on `explorer-checks` |
+| Commit | `ae8dfac096` on `explorer-checks` |
 | Date | 2026-12-28 |
 | Pages checked | `./`, `./?q=apagon&year=2024`, `front-pages`, `about` |
 | Served from | http://127.0.0.1:8765/ |
@@ -26,7 +28,7 @@
 
 ## Standards met
 
-Checked December 28, 2026 at commit `cbd5d75bac`, on the pages listed above:
+Checked December 28, 2026 at commit `ae8dfac096`, on the pages listed above:
 
 - **WCAG 2.2 Level AA**: every Level A and AA success criterion, by automated tests and a manual review of each criterion (checklists under each check below).
 - **WCAG 2.1 Level AA** and **WCAG 2.0 Level AA**, which WCAG 2.2 includes. 4.1.1 Parsing, dropped from 2.2 but still in 2.0 and 2.1, is covered by the code validity check (no HTML parse errors, no duplicate ids).
@@ -147,8 +149,4 @@ No open items.
 
 </details>
 
-## Fixed since the last run
-
-- `A-c9892b` The skip link drops the visitor's search and filters
-
-<!-- explorer-checks:state {"passing": true, "date": "2026-12-28", "commit": "cbd5d75bac8000faafadfeb09df2c0bbc9fea9ec", "open": [], "titles": {}} -->
+<!-- explorer-checks:state {"passing": true, "date": "2026-12-28", "commit": "ae8dfac0962192cd7727ce0d065f9abe423cd1f3", "open": [], "titles": {}} -->

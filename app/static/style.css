@@ -34,3 +34,5 @@ ol.res li{padding:13px 0;border-bottom:1px solid var(--rule)}
 .front span{font-size:.85rem}
 footer.site{background:var(--wash);border-top:1px solid var(--rule);padding:22px 24px;color:var(--soft);font-size:.88rem}
 footer.site p{margin:5px 0;max-width:62em}
+/* The accessibility statement: its size is set here because the page's security policy blocks inline styles. */
+footer.site .explorer-checks-note{font-size:clamp(0.8333rem,0.875em,1rem);margin:1em 0 0}

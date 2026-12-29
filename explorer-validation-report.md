@@ -10,7 +10,7 @@
 
 | Category | Must fix | Issues filed |
 |---|---:|---|
-| Accessibility | 1 | not filed |
+| Accessibility | 0 (1 found and fixed) | |
 | Security | 0 | |
 | Code validity | 0 | |
 | Best practices: missing element | 0 (design items fixed on the branch) | |
@@ -19,14 +19,14 @@
 
 | What | Category | Where | Issue |
 |---|---|---|---|
-| The skip link drops the visitor's search and filters | Accessibility, WCAG 2.4.1 | app/templates/base.html:12 | not filed |
+| The skip link dropped the visitor's search and filters. Fixed. | Accessibility, WCAG 2.4.1 | app/templates/base.html:12 | fixed on the branch |
 
-Seen while testing, not a checker item: during a search, the year buttons still show each
-year's total count, not the number of matches.
+Seen while testing, not a checker item: during a search, the year buttons showed each
+year's total count, not the number of matches. Fixed.
 
 ## Looked at, not failing
 
-Four bandit flags (SQL text and URL opening) were traced and cleared. Hostile search input
+Five bandit flags (SQL text and URL opening) were traced and cleared. Hostile search input
 was tried. Reflow at 320 px, keyboard operation and focus visibility were checked in a browser.
 
 ## Not decided, for the owner
