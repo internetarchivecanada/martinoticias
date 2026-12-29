@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{% if a.year %}{% if a.month %}{{ calendar.month_name[a.month] }} {% endif %}{{ a.year }} · {% endif %}{% if a.q %}“{{ a.q }}” · {% endif %}Martí Noticias Explorer{% endblock %}
+{% block main %}
+<h1>Martí Noticias Explorer</h1>
+<p class="lede">Search {{ meta.total|int|n }} news stories from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, the Radio and Television Martí site for Cuba. The <a href="https://web.archive.org/">Wayback Machine</a> saved these pages.</p>
+<form class="f" method="get" action="./" role="search">
+  <label>Words in the headline (Spanish)
+    <input type="search" name="q" value="{{ a.q }}" placeholder="apagón, Damas de Blanco, balseros"></label>
+  <label>Year
+    <select name="year"><option value="">All years</option>
+      {% for y, n in years %}<option value="{{ y }}"{% if y == a.year %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+  <label>Order
+    <select name="order"><option value="">Newest first</option><option value="oldest"{% if a.order %} selected{% endif %}>Oldest first</option></select></label>
+  <button type="submit">Search</button>
+</form>
+<nav class="years" aria-label="Years">
+  {% for y, n in years %}<a href="{{ link(year=y, month=None) }}"{% if y == a.year %} aria-current="true"{% endif %}><strong>{{ y }}</strong> <span>{{ n|n }}</span></a>{% endfor %}
+</nav>
+{% if months %}
+<nav class="years" aria-label="Months of {{ a.year }}">
+  {% for m, n in months %}<a href="{{ link(month=m) }}"{% if m == a.month %} aria-current="true"{% endif %}><strong>{{ calendar.month_abbr[m] }}</strong> <span>{{ n|n }}</span></a>{% endfor %}
+</nav>
+{% endif %}
+<h2>{{ total|n }} {{ "story" if total == 1 else "stories" }}</h2>
+{% if a.q or a.year %}<p><a href="./">Clear the search and filters</a></p>{% endif %}
+<ol class="res">
+  {% for title, month, ts, url in rows %}
+  <li>
+    <a class="t" lang="es" href="https://web.archive.org/web/{{ ts }}/{{ url }}">{{ title }}</a>
+    <div class="m">Published by about {{ month_name(month) }} · saved copy from {{ human_date(ts) }}</div>
+  </li>
+  {% endfor %}
+</ol>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if a.page > 1 %}<a href="{{ link(page=a.page - 1) }}">Previous</a>{% endif %}
+  <span>Page {{ a.page|n }} of {{ pages|n }}</span>
+  {% if a.page < pages %}<a href="{{ link(page=a.page + 1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

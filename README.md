@@ -1,0 +1,37 @@
+# martinoticias — Martí Noticias Explorer
+
+Search the headlines of news stories from [martinoticias.com](https://www.martinoticias.com/)
+(Radio and Television Martí, Office of Cuba Broadcasting) that the Wayback Machine saved,
+2012 onward, with home page copies back to 2002.
+Served at <https://wayback-labs.sf.archive.org/martinoticias/> (Wayback Machine Labs).
+
+## How it was built
+
+- `tools/cdx_pull.py` pulls the Wayback Machine CDX index for `martinoticias.com/content/`
+  `martinoticias.com/a/`, and `radiotelevisionmarti.com/a/`
+  (where the site lived from late 2018 to 2023), one gzip file per index page. It resumes if stopped.
+- `app/load.py` keeps one row per article number. The headline is read from the words in
+  the article address. The month is an estimate: article numbers rise over time, so a story
+  was published no later than the first save of any higher number. Output is SQLite with a
+  full-text index.
+- `app/app.py` is a Flask app: search, year and month browsing, home page copies, About, sitemap.
+- `tools/make_cover.py` draws the tile's cover (the image lives in the `waybacklabs` repo).
+
+Built in December 2026 by Claude (Anthropic), working in Claude Code at the direction of
+Mark Graham (Internet Archive).
+
+## Rebuild the data
+
+Data stays in `data/`, untracked.
+
+    python3 tools/cdx_pull.py data/cdx
+    python3 app/load.py data/cdx data/articles.sqlite
+
+## Run it on your own Mac
+
+    python3 -m venv app/venv && app/venv/bin/pip install -r app/requirements.txt
+    BASE_PATH=/ PORT=8765 app/venv/bin/python app/app.py
+
+## Deploy
+
+See DEPLOY.md in the `waybacklabs` repository.

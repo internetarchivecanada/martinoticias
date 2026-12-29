@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="{{ root }}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Martí Noticias Explorer{% endblock %}</title>
+<meta name="description" content="Search the headlines of news stories from martinoticias.com, the Radio and Television Martí site for Cuba. The Wayback Machine saved these pages.">
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<a class="skip" href="{{ request.path.lstrip('/') or './' }}#main">Skip to content</a>
+<header class="site">
+  <a href="https://archive.org/"><img src="static/internet-archive.png" alt="Internet Archive" width="41" height="40"></a>
+  <a class="ttl" href="./">Martí Noticias Explorer</a>
+  <nav aria-label="Main"><a href="./">Stories</a><a href="front-pages">Home page over the years</a><a href="about">About</a></nav>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="site">
+  <p>A Wayback Machine Labs experiment, Internet Archive.</p>
+  <p>An experiment from the Internet Archive; not an official publication of Radio and Television Martí, the U.S. Agency for Global Media or the U.S. government.</p>
+  <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
+  <p>Feedback? <a href="mailto:info@archive.org?subject=Mart%C3%AD%20Noticias%20Explorer">Email us</a></p>
+  <p>Last updated <time datetime="{{ updated_iso }}">{{ updated_txt }}</time></p>
+</footer>
+</body>
+</html>

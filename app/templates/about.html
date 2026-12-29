@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}About · Martí Noticias Explorer{% endblock %}
+{% block main %}
+<h1>About</h1>
+<h2>The project</h2>
+<p>This explorer makes it easier to find news stories that martinoticias.com published. The site carries the news of Radio and Television Martí, which the U.S. government's Office of Cuba Broadcasting runs for audiences in Cuba, under the U.S. Agency for Global Media. From late 2018 to 2023, martinoticias.com redirected to radiotelevisionmarti.com, so stories and home pages saved at that address are included.</p>
+<h2>Source of materials</h2>
+<p>Every story links to a copy saved by the <a href="https://web.archive.org/">Wayback Machine</a> of the <a href="https://archive.org/">Internet Archive</a>. You can also see <a href="https://web.archive.org/web/*/martinoticias.com">every saved copy of the home page</a>.</p>
+<h2>Dates covered</h2>
+<p>Stories with estimated publication dates from {{ years[0][0] }} to {{ years[-1][0] }}. Home page copies go back to 2002.</p>
+<h2>How to read the headlines and dates</h2>
+<ul>
+  <li>Headlines come from the words in each page's address, not from the page. Capital letters and punctuation are missing, and some long headlines are cut short. Open the saved copy to read the real headline.</li>
+  <li>Dates are estimates. Story numbers rise over time, so a story was published no later than the day a higher-numbered one was first saved. The month shown can be later than the true one, sometimes by years for the oldest stories.</li>
+</ul>
+<h2>What is left out</h2>
+<ul>
+  <li>Stories at the site's addresses from before 2012.</li>
+  <li>{{ meta.untitled|int|n }} saved story addresses that carry no headline words.</li>
+  <li>Stories the Wayback Machine did not save. Audio and video are not searched.</li>
+</ul>
+<h2>When the numbers were taken</h2>
+<p>The counts are from the Wayback Machine's index on {{ updated_txt }}.</p>
+<h2>How it was built</h2>
+<p>Written in Python with the Flask web framework and a SQLite search index. The list of pages was harvested from the Wayback Machine's CDX server.</p>
+<h2>Web archives</h2>
+<p>Web archives are welcome to capture this site. If your crawler has trouble capturing it, contact info@archive.org.</p>
+{% endblock %}
