@@ -12,7 +12,7 @@ Served at <https://wayback-labs.sf.archive.org/martinoticias/> (Wayback Machine 
   (where the site lived from late 2018 to 2023), one gzip file per index page. It resumes if stopped.
   It also pulls the index of the site's audio and video hosts into `data/cdx/media/`.
 - `tools/fetch_stories.py` reads each saved story page for its title, date, summary, kind
-  (news, program, video) and audio or video link, at no more than 40 pages a minute. Stories
+  (news, program, video) and audio or video link, at no more than 30 pages a minute. Stories
   with no headline in their address come first. It resumes if stopped.
 - `app/load.py` keeps one row per article number. It uses what was read from the page;
   otherwise the headline comes from the words in the article address and the month is an

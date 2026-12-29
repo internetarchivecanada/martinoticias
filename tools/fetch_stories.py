@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from load import read  # noqa: E402
 
 WORKERS = 3
-INTERVAL = 1.5  # seconds between request starts: at most 40 pages a minute
+INTERVAL = 2.0  # seconds between request starts: at most 30 pages a minute
 MEDIA = r'https?://[^"\'<>\s\\&?]+\.'
 
 lock = threading.Lock()
