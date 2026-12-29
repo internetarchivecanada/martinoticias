@@ -77,12 +77,33 @@ def number(name, low, high):
     return None
 
 
+def match(q):
+    """The WHERE condition and value for the search words, or None when there are none."""
+    words = re.findall(r"\w+", q)[:20]
+    if not words:
+        return None
+    return "id IN (SELECT rowid FROM search WHERE search MATCH ?)", " ".join('"%s"' % w for w in words)
+
+
+def counts(q, year=None):
+    """Stories per year, or per month of one year, that match the search words."""
+    found = match(q)
+    unit = "month % 100" if year else "month / 100"
+    where = [found[0]] if found else []
+    args = [found[1]] if found else []
+    if year:
+        where.append("month BETWEEN ? AND ?")
+        args += [year * 100 + 1, year * 100 + 12]
+    clause = " WHERE " + " AND ".join(where) if where else ""
+    return dict(query("SELECT " + unit + ", count(*) FROM articles" + clause + " GROUP BY 1", args))
+
+
 def search(q, year, month, order, page):
     where, args = [], []
-    words = re.findall(r"\w+", q)[:20]
-    if words:
-        where.append("id IN (SELECT rowid FROM search WHERE search MATCH ?)")
-        args.append(" ".join('"%s"' % w for w in words))
+    found = match(q)
+    if found:
+        where.append(found[0])
+        args.append(found[1])
     if year:
         low, high = (year * 100 + month,) * 2 if month else (year * 100 + 1, year * 100 + 12)
         where.append("month BETWEEN ? AND ?")
@@ -110,9 +131,10 @@ def index():
         d = {k: v for k, v in {**a, "page": None, **over}.items() if v}
         return "./" + ("?" + urlencode(d) if d else "")
 
-    months = query("SELECT month % 100, n FROM months WHERE month/100 = ? ORDER BY 1", (a["year"],)) if a["year"] else []
+    per_year = counts(a["q"])
+    months = sorted(counts(a["q"], a["year"]).items()) if a["year"] else []
     return render_template("index.html", a=a, total=total, rows=rows, pages=pages, link=link,
-                           years=years(), months=months, meta=meta())
+                           years=[(y, per_year.get(y, 0)) for y, _ in years()], months=months, meta=meta())
 
 
 @app.route("/front-pages")
