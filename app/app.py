@@ -9,6 +9,7 @@ import datetime
 import itertools
 import os
 import re
+import secrets
 import sqlite3
 import unicodedata
 from urllib.parse import urlencode
@@ -262,8 +263,8 @@ def about():
 @app.route("/random")
 def random_story():
     """Send the visitor to the saved copy of a story picked at random."""
-    ts, url = query("SELECT ts, url FROM articles WHERE id >= abs(random()) % (SELECT max(id) FROM articles) "
-                    "ORDER BY id LIMIT 1")[0]
+    pick = secrets.randbelow(query("SELECT max(id) FROM articles")[0][0]) + 1
+    ts, url = query("SELECT ts, url FROM articles WHERE id >= ? ORDER BY id LIMIT 1", (pick,))[0]
     response = redirect("https://web.archive.org/web/%s/%s" % (ts, url), 302)
     response.headers["Cache-Control"] = "no-store"
     return response
