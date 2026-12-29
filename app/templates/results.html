@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
-{% block title %}{% if a.q %}“{{ a.q }}” · {% endif %}{% if a.year %}{{ period }} · {% endif %}Martí Noticias Explorer{% endblock %}
+{% block title %}{% if a.q %}{{ shown }} · {% endif %}{% if a.year %}{{ period }} · {% endif %}Martí Noticias Explorer{% endblock %}
 {% block main %}
 <section class="panel top">
   <p class="kicker">Stories</p>
-  <h1>{{ total|n }} {{ "story" if total == 1 else "stories" }}{% if a.q %} for <q lang="es">{{ a.q }}</q>{% endif %}{% if a.year %} in {{ period }}{% endif %}</h1>
+  <h1>{{ total|n }} {{ "story" if total == 1 else "stories" }}{% if a.q %} for <span lang="es">{{ shown }}</span>{% endif %}{% if a.year %} in {{ period }}{% endif %}</h1>
   {{ parts.searchbox(a) }}
   <ul class="filters" aria-label="Current search">
-    {% if a.q %}<li><a href="{{ link(q=None) }}">Remove the words <span lang="es">“{{ a.q }}”</span></a></li>{% endif %}
+    {% if a.q %}<li><a href="{{ link(q=None) }}">Remove the words <span lang="es">{{ shown }}</span></a></li>{% endif %}
     {% if a.month %}<li><a href="{{ link(month=None) }}">Show all of {{ a.year }}</a></li>{% endif %}
     {% if a.year %}<li><a href="{{ link(year=None, month=None) }}">Show all years</a></li>{% endif %}
     <li><a href="./">Start over</a></li>

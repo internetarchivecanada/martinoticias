@@ -246,7 +246,9 @@ def index():
         month_bars = bars([(m, calendar.month_abbr[m], per_month.get(m, 0)) for m in range(1, 13)],
                           lambda m: link(month=m), a["month"])
     period = ("%s %d" % (calendar.month_name[a["month"]], a["year"]) if a["month"] else str(a["year"])) if a["year"] else ""
-    return render_template("results.html", a=a, period=period, total=total, groups=groups, pages=pages, link=link,
+    # The search as typed; quote marks are added only when the visitor used none.
+    shown = a["q"] if '"' in a["q"] else "\u201c%s\u201d" % a["q"]
+    return render_template("results.html", a=a, period=period, shown=shown, total=total, groups=groups, pages=pages, link=link,
                            numbers=page_numbers(a["page"], pages), year_bars=year_bars, month_bars=month_bars)
 
 
