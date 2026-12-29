@@ -151,7 +151,7 @@ def search(q, year, month, order, page):
 def story(row, words=(), starts=()):
     title, month, ts, url = row
     return {"title": marked(title, words, starts), "plain": title, "month": month, "saved": human_date(ts),
-            "copy": "https://web.archive.org/web/%s/%s" % (ts, url), "copies": "https://web.archive.org/web/*/" + url}
+            "latest": "https://web.archive.org/web/2/" + url, "copies": "https://web.archive.org/web/*/" + url}
 
 
 def topics():
@@ -264,10 +264,10 @@ def about():
 
 @app.route("/random")
 def random_story():
-    """Send the visitor to the saved copy of a story picked at random."""
+    """Send the visitor to the newest saved copy of a story picked at random."""
     pick = secrets.randbelow(query("SELECT max(id) FROM articles")[0][0]) + 1
-    ts, url = query("SELECT ts, url FROM articles WHERE id >= ? ORDER BY id LIMIT 1", (pick,))[0]
-    response = redirect("https://web.archive.org/web/%s/%s" % (ts, url), 302)
+    url = query("SELECT url FROM articles WHERE id >= ? ORDER BY id LIMIT 1", (pick,))[0][0]
+    response = redirect("https://web.archive.org/web/2/" + url, 302)
     response.headers["Cache-Control"] = "no-store"
     return response
 
