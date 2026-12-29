@@ -16,6 +16,9 @@ CDX = "https://web.archive.org/cdx/search/cdx"
 # martinoticias.com redirected to radiotelevisionmarti.com (same site, same article numbers).
 PREFIXES = {"content": "martinoticias.com/content/", "a": "martinoticias.com/a/",
             "rtm-a": "radiotelevisionmarti.com/a/"}
+# The hosts that served the site's audio and video. Their index goes in OUTDIR/media.
+MEDIA = {"audio": "ocb-audio.martinoticias.com/cu/", "audio-ns": "ocb-audio-ns.akamaized.net/cu/",
+         "video": "ocb-video.martinoticias.com/", "av": "av.martinoticias.com/"}
 
 
 def get(params):
@@ -34,9 +37,9 @@ def get(params):
     raise SystemExit(f"gave up: {url}")
 
 
-def main(out):
+def main(out, prefixes=PREFIXES, mime=("filter", "mimetype:text/html")):
     os.makedirs(out, exist_ok=True)
-    for name, prefix in PREFIXES.items():
+    for name, prefix in prefixes.items():
         base = {"url": prefix, "matchType": "prefix"}
         pages = int(get({**base, "showNumPages": "true"}).strip())
         for page in range(pages):
@@ -45,7 +48,7 @@ def main(out):
                 continue
             body = get([("url", prefix), ("matchType", "prefix"), ("page", page),
                         ("fl", "timestamp,original"), ("filter", "statuscode:200"),
-                        ("filter", "mimetype:text/html"), ("collapse", "urlkey")])
+                        mime, ("collapse", "urlkey")])
             with gzip.open(path + ".tmp", "wb") as fh:
                 fh.write(body)
             os.replace(path + ".tmp", path)
@@ -56,3 +59,4 @@ def main(out):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    main(os.path.join(sys.argv[1], "media"), MEDIA, ("filter", "!mimetype:text/html"))
