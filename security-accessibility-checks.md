@@ -1,14 +1,14 @@
 # Security and accessibility checks
 
-**Status: passing.** All three checks passed on 2026-12-28 at commit `727ba75d1a`. Nothing is open. Advisory items below are optional.
+**Status: passing.** All three checks passed on 2026-12-28 at commit `4e0b95f1af`. Nothing is open. Advisory items below are optional.
 
 | | |
 |---|---|
 | Explorer | https://github.com/internetarchivecanada/martinoticias |
-| Commit | `727ba75d1a` on `explorer-checks` |
+| Commit | `4e0b95f1af` on `explorer-checks` |
 | Date | 2026-12-28 |
-| Pages checked | `./`, `./?q=apag*&year=2024`, `./?q=zzzzqq`, `front-pages`, `about` |
-| Served from | http://127.0.0.1:8765/ |
+| Pages checked | `./`, `./?q=apag*&year=2024`, `./?q=%22damas+de+blanco%22`, `./?q=zzzzqq`, `front-pages`, `about` |
+| Served from | http://127.0.0.1:8766/ |
 | Live site (headers) | https://wayback-labs.sf.archive.org/martinoticias/ |
 | Standard | WCAG 2.2 Level AA |
 | Security references | OWASP Top 10:2025 and ASVS 5.0.0 |
@@ -26,7 +26,7 @@
 
 ## Standards met
 
-Checked December 28, 2026 at commit `727ba75d1a`, on the pages listed above:
+Checked December 28, 2026 at commit `4e0b95f1af`, on the pages listed above:
 
 - **WCAG 2.2 Level AA**: every Level A and AA success criterion, by automated tests and a manual review of each criterion (checklists under each check below).
 - **WCAG 2.1 Level AA** and **WCAG 2.0 Level AA**, which WCAG 2.2 includes. 4.1.1 Parsing, dropped from 2.2 but still in 2.0 and 2.1, is covered by the code validity check (no HTML parse errors, no duplicate ids).
@@ -157,4 +157,4 @@ Optional. These items never block a pass.
 | `S-11baae` | security | Starting a process with a partial executable path | `tools/home_shots.py:41` | A05:2025 · ASVS V1 | See https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html. If the flagged input can never come from outside (say why in the review), clear it. |
 | `S-6fea5a` | security | subprocess call - check for execution of untrusted input. | `tools/home_shots.py:41` | A05:2025 · ASVS V1 | See https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html. If the flagged input can never come from outside (say why in the review), clear it. |
 
-<!-- explorer-checks:state {"passing": true, "date": "2026-12-28", "commit": "727ba75d1a8c75ed039d1d9292c97b2f88b512a5", "open": [], "titles": {}} -->
+<!-- explorer-checks:state {"passing": true, "date": "2026-12-28", "commit": "4e0b95f1af8f67abcb730811bb54f74bfd956819", "open": [], "titles": {}} -->
