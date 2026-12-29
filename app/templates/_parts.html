@@ -1,14 +1,16 @@
 {% macro searchbox(a, big=False) %}
 <form class="search{% if big %} big{% endif %}" method="get" action="./" role="search">
-  <label for="q">Search the headlines <span>(in Spanish)</span></label>
+  <label for="q">Search titles and summaries <span>(in Spanish)</span></label>
   <div class="row">
     <input id="q" type="search" name="q" value="{{ a.q }}" autocomplete="off">
     {% if a.year %}<input type="hidden" name="year" value="{{ a.year }}">{% endif %}
     {% if a.month %}<input type="hidden" name="month" value="{{ a.month }}">{% endif %}
+    {% if a.type %}<input type="hidden" name="type" value="{{ a.type }}">{% endif %}
+    {% if a.show %}<input type="hidden" name="show" value="{{ a.show }}">{% endif %}
     {% if a.order %}<input type="hidden" name="order" value="{{ a.order }}">{% endif %}
     <button type="submit">Search</button>
   </div>
-  {% if big %}<p class="tip">All your words must be in the headline. Accents are optional. Put a phrase in quotes, <code>"damas de blanco"</code>, and add a star for any word ending, <code>apag*</code>.</p>
+  {% if big %}<p class="tip">All your words must be in the title or summary. Accents are optional. Put a phrase in quotes, <code>"damas de blanco"</code>, and add a star for any word ending, <code>apag*</code>.</p>
   {% else %}<p class="tip"><a href="about#how-to-search">How to search</a>: quotes for a phrase, a star for any word ending.</p>{% endif %}
 </form>
 {% endmacro %}
@@ -27,7 +29,10 @@
   {% for s in items %}
   <li>
     <a class="t" lang="es" href="{{ s.latest }}">{{ s.title }}</a>
-    <p class="m">{% if dated %}<span class="when">{{ month_name(s.month) }}</span> · {% endif %}Saved on {{ s.saved }} · <a href="{{ s.copies }}">All saved copies<span class="vh"> of “{{ s.plain }}”</span></a></p>
+    <p class="m">{% if dated %}<span class="when">{{ month_name(s.month) }}</span> · {% endif %}{% if s.kind %}{{ s.kind }} · {% endif %}{% if s.published %}Published {{ s.published }}{% else %}Saved on {{ s.saved }}{% endif %} · <a href="{{ s.copies }}">All saved copies<span class="vh"> of “{{ s.plain }}”</span></a></p>
+    {% if s.summary %}<p class="s" lang="es">{{ s.summary }}</p>{% endif %}
+    {% if s.medium == "audio" %}<audio controls preload="none" src="{{ s.media }}" aria-label="Listen to “{{ s.plain }}”, {{ s.published or s.saved }}"></audio>
+    {% elif s.medium == "video" %}<video controls preload="none" src="{{ s.media }}" aria-label="Watch “{{ s.plain }}”, {{ s.published or s.saved }}"></video>{% endif %}
   </li>
   {% endfor %}
 </ol>

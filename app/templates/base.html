@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Martí Noticias Explorer{% endblock %}</title>
-<meta name="description" content="Search the headlines of news stories from martinoticias.com, the Radio and Television Martí site for Cuba. The Wayback Machine saved these pages.">
+<meta name="description" content="Search news stories and radio programs from martinoticias.com, the Radio and Television Martí site for Cuba. The Wayback Machine saved these pages.">
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/style.css">
 </head>
@@ -24,6 +24,7 @@
     <a class="brand" href="./"><span class="b1">Martí Noticias</span> <span class="b2">Explorer</span></a>
     <nav aria-label="Main">
       <a href="./"{% if request.path == "/" %} aria-current="page"{% endif %}>Stories</a>
+      <a href="programs"{% if request.path == "/programs" %} aria-current="page"{% endif %}>Programs</a>
       <a href="front-pages"{% if request.path == "/front-pages" %} aria-current="page"{% endif %}>Home page over the years</a>
       <a href="about"{% if request.path == "/about" %} aria-current="page"{% endif %}>About</a>
     </nav>
@@ -44,17 +45,11 @@
 <footer class="site">
   <div class="wrap">
   <p>A Wayback Machine Labs experiment, Internet Archive.</p>
-  <p>News stories from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, saved by the <a href="https://web.archive.org/">Wayback Machine</a> of the <a href="https://archive.org/">Internet Archive</a>, part of <a href="https://archive.org/details/democracys-library">Democracy's Library</a>.</p>
+  <p>Stories and programs from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, saved by the <a href="https://web.archive.org/">Wayback Machine</a> of the <a href="https://archive.org/">Internet Archive</a>, part of <a href="https://archive.org/details/democracys-library">Democracy's Library</a>.</p>
   <p>An explorer from Democracy's Library at the Internet Archive; not an official publication of Radio and Television Martí, the U.S. Agency for Global Media or the U.S. government.</p>
   <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
   <p>Feedback? <a href="mailto:info@archive.org?subject=Democracy%27s%20Library%20Explorer">Email us</a></p>
   <p>Last updated <time datetime="{{ updated_iso }}">{{ updated_txt }}</time></p>
-<!-- explorer-checks:note -->
-<p class="explorer-checks-note">
-  Meets WCAG 2.2 Level AA accessibility (and WCAG 2.1 AA and 2.0 AA), checked
-  <time datetime="2026-12-28">December 28, 2026</time> by automated tests and manual review.
-</p>
-<!-- /explorer-checks:note -->
   </div>
 </footer>
 </body>

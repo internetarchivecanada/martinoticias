@@ -166,3 +166,13 @@ footer.site .explorer-checks-note{font-size:clamp(0.8333rem,0.875em,1rem);margin
 }
 /* Bar lengths, 0 to 100 percent. */
 .p-0{--p:0%}.p-1{--p:1%}.p-2{--p:2%}.p-3{--p:3%}.p-4{--p:4%}.p-5{--p:5%}.p-6{--p:6%}.p-7{--p:7%}.p-8{--p:8%}.p-9{--p:9%}.p-10{--p:10%}.p-11{--p:11%}.p-12{--p:12%}.p-13{--p:13%}.p-14{--p:14%}.p-15{--p:15%}.p-16{--p:16%}.p-17{--p:17%}.p-18{--p:18%}.p-19{--p:19%}.p-20{--p:20%}.p-21{--p:21%}.p-22{--p:22%}.p-23{--p:23%}.p-24{--p:24%}.p-25{--p:25%}.p-26{--p:26%}.p-27{--p:27%}.p-28{--p:28%}.p-29{--p:29%}.p-30{--p:30%}.p-31{--p:31%}.p-32{--p:32%}.p-33{--p:33%}.p-34{--p:34%}.p-35{--p:35%}.p-36{--p:36%}.p-37{--p:37%}.p-38{--p:38%}.p-39{--p:39%}.p-40{--p:40%}.p-41{--p:41%}.p-42{--p:42%}.p-43{--p:43%}.p-44{--p:44%}.p-45{--p:45%}.p-46{--p:46%}.p-47{--p:47%}.p-48{--p:48%}.p-49{--p:49%}.p-50{--p:50%}.p-51{--p:51%}.p-52{--p:52%}.p-53{--p:53%}.p-54{--p:54%}.p-55{--p:55%}.p-56{--p:56%}.p-57{--p:57%}.p-58{--p:58%}.p-59{--p:59%}.p-60{--p:60%}.p-61{--p:61%}.p-62{--p:62%}.p-63{--p:63%}.p-64{--p:64%}.p-65{--p:65%}.p-66{--p:66%}.p-67{--p:67%}.p-68{--p:68%}.p-69{--p:69%}.p-70{--p:70%}.p-71{--p:71%}.p-72{--p:72%}.p-73{--p:73%}.p-74{--p:74%}.p-75{--p:75%}.p-76{--p:76%}.p-77{--p:77%}.p-78{--p:78%}.p-79{--p:79%}.p-80{--p:80%}.p-81{--p:81%}.p-82{--p:82%}.p-83{--p:83%}.p-84{--p:84%}.p-85{--p:85%}.p-86{--p:86%}.p-87{--p:87%}.p-88{--p:88%}.p-89{--p:89%}.p-90{--p:90%}.p-91{--p:91%}.p-92{--p:92%}.p-93{--p:93%}.p-94{--p:94%}.p-95{--p:95%}.p-96{--p:96%}.p-97{--p:97%}.p-98{--p:98%}.p-99{--p:99%}.p-100{--p:100%}
+
+/* Summaries, players, kinds and the program list */
+.stories .s{margin:5px 0 0;font-size:.9rem;color:var(--dark);max-width:62em}
+.stories audio,.stories video{display:block;margin:9px 0 0;width:100%;max-width:440px}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.kinds a{padding:7px 13px;border:1px solid var(--line);border-radius:3px;text-decoration:none;font:700 .86rem/1.2 var(--cond);text-transform:uppercase;letter-spacing:.06em}
+.kinds a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+.shows{list-style:none;margin:0;padding:0;columns:3 260px;column-gap:28px}
+.shows li{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--line)}
+.shows span{font-size:.8rem;color:var(--gray)}

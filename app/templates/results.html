@@ -1,12 +1,20 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
-{% block title %}{% if a.q %}{{ shown }} · {% endif %}{% if a.year %}{{ period }} · {% endif %}Martí Noticias Explorer{% endblock %}
+{% block title %}{% if a.q %}{{ shown }} · {% endif %}{% if show_name %}{{ show_name }} · {% endif %}{% if a.year %}{{ period }} · {% endif %}Martí Noticias Explorer{% endblock %}
 {% block main %}
 <section class="panel top">
   <p class="kicker">Stories</p>
-  <h1>{{ total|n }} {{ "story" if total == 1 else "stories" }}{% if a.q %} for <span lang="es">{{ shown }}</span>{% endif %}{% if a.year %} in {{ period }}{% endif %}</h1>
+  <h1>{{ total|n }} {{ "story" if total == 1 else "stories" }}{% if a.q %} for <span lang="es">{{ shown }}</span>{% endif %}{% if show_name %} of <span lang="es">{{ show_name }}</span>{% endif %}{% if a.year %} in {{ period }}{% endif %}</h1>
   {{ parts.searchbox(a) }}
+  {% if meta.read|default(0)|int and not a.show %}
+  <nav class="kinds" aria-label="Kind of story">
+    <a href="{{ link(type=None) }}"{% if not a.type %} aria-current="true"{% endif %}>All</a>
+    {% for k, label in kinds %}<a href="{{ link(type=k) }}"{% if a.type == k %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  {% if a.type and meta.read|int < meta.total|int %}<p class="tip">Only stories whose saved page has been read so far can be sorted this way: {{ meta.read|int|n }} of {{ meta.total|int|n }}.</p>{% endif %}
+  {% endif %}
   <ul class="filters" aria-label="Current search">
+    {% if a.show %}<li><a href="{{ link(show=None) }}">Show all programs and stories</a></li>{% endif %}
     {% if a.q %}<li><a href="{{ link(q=None) }}">Remove the words <span lang="es">{{ shown }}</span></a></li>{% endif %}
     {% if a.month %}<li><a href="{{ link(month=None) }}">Show all of {{ a.year }}</a></li>{% endif %}
     {% if a.year %}<li><a href="{{ link(year=None, month=None) }}">Show all years</a></li>{% endif %}
@@ -33,7 +41,7 @@
       <a href="{{ link(order='oldest') }}"{% if a.order %} aria-current="true"{% endif %}>Oldest first</a></p>
   </div>
   {% if not total %}
-  <p class="empty">No headline matches. Try fewer words, leave out accents and small words, or add a star to match any ending, as in <code>apag*</code>.{% if a.year %} You can also <a href="{{ link(year=None, month=None) }}">search all years</a>.{% endif %}</p>
+  <p class="empty">No title or summary matches. Try fewer words, leave out accents and small words, or add a star to match any ending, as in <code>apag*</code>.{% if a.year %} You can also <a href="{{ link(year=None, month=None) }}">search all years</a>.{% endif %}</p>
   {% endif %}
   {% for name, items in groups %}
   <h3>{{ name }}</h3>

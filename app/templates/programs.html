@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Programs · Martí Noticias Explorer{% endblock %}
+{% block main %}
+<section class="panel top">
+  <p class="kicker">Broadcasts</p>
+  <h1>Programs</h1>
+  {% if shows %}
+  <p class="sub">Titles used by three or more saved program pages, most episodes first. {% if meta.read|int < meta.total|int %}Saved pages are still being read, so the counts will grow.{% endif %}</p>
+  <ul class="shows">
+    {% for s in shows %}<li><a lang="es" href="./?{{ {'show': s.show}|urlencode }}">{{ s.name }}</a> <span>{{ s.n|n }} episodes</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">No programs have been listed yet.</p>{% endif %}
+</section>
+{% endblock %}

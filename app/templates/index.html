@@ -4,7 +4,7 @@
 <section class="hero">
   <p class="kicker">From the Wayback Machine</p>
   <h1>Martí Noticias Explorer</h1>
-  <p class="lede">Search {{ meta.total|int|n }} news stories from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, the Radio and Television Martí site for Cuba. The <a href="https://web.archive.org/">Wayback Machine</a> saved these pages.</p>
+  <p class="lede">Search {{ meta.total|int|n }} news stories and broadcasts from <a href="https://web.archive.org/web/*/martinoticias.com">martinoticias.com</a>, the Radio and Television Martí site for Cuba. The <a href="https://web.archive.org/">Wayback Machine</a> saved these pages.</p>
   {{ parts.searchbox(a, big=True) }}
   <dl class="facts">
     <div><dt>Stories</dt><dd>{{ meta.total|int|n }}</dd></div>
