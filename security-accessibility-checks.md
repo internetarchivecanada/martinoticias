@@ -1,11 +1,11 @@
 # Security and accessibility checks
 
-**Status: not passing.** 1 of 3 checks have open items. Each one below has a recommended fix. Make the fixes, then re-run the explorer-checks skill. This file is replaced on every run.
+**Status: passing.** All three checks passed on 2026-12-28 at commit `cbd5d75bac`. Nothing is open. Advisory items below are optional.
 
 | | |
 |---|---|
 | Explorer | https://github.com/internetarchivecanada/martinoticias |
-| Commit | `37dc1de9f9` on `explorer-checks` |
+| Commit | `cbd5d75bac` on `explorer-checks` |
 | Date | 2026-12-28 |
 | Pages checked | `./`, `./?q=apagon&year=2024`, `front-pages`, `about` |
 | Served from | http://127.0.0.1:8765/ |
@@ -13,7 +13,7 @@
 | Standard | WCAG 2.2 Level AA |
 | Security references | OWASP Top 10:2025 and ASVS 5.0.0 |
 | Tools | axe-core 4.14.1, html5lib, ruff, bandit, pip-audit, headless Chromium |
-| Reviewed by | Claude (claude-sonnet-5-6) via the explorer-checks skill |
+| Reviewed by | Claude (claude-fable-5-2) via the explorer-checks skill |
 | Skill version | 2026.11.30.1 |
 
 ## Summary
@@ -22,7 +22,16 @@
 |---|---|---:|---:|---:|
 | Code validity | Pass | 0 | 0 | 0 |
 | Code security | Pass | 0 | 0 | 0 |
-| Accessibility (WCAG 2.2 AA) | **Not passing** | 1 | 0 | 0 |
+| Accessibility (WCAG 2.2 AA) | Pass | 0 | 0 | 0 |
+
+## Standards met
+
+Checked December 28, 2026 at commit `cbd5d75bac`, on the pages listed above:
+
+- **WCAG 2.2 Level AA**: every Level A and AA success criterion, by automated tests and a manual review of each criterion (checklists under each check below).
+- **WCAG 2.1 Level AA** and **WCAG 2.0 Level AA**, which WCAG 2.2 includes. 4.1.1 Parsing, dropped from 2.2 but still in 2.0 and 2.1, is covered by the code validity check (no HTML parse errors, no duplicate ids).
+- These are the web content requirements of **Section 508** (US federal; WCAG 2.0 AA) and **EN 301 549** clause 9 (WCAG 2.1 AA).
+- Security was checked against the OWASP Top 10:2025 risks and ASVS 5.0.0 chapters that apply to an explorer; each finding and checklist item names its category. That is not an ASVS verification at any level.
 
 ## What a pass means
 
@@ -64,31 +73,23 @@ No open items.
 
 </details>
 
-<details><summary>Cleared on review (4)</summary>
+<details><summary>Cleared on review (5)</summary>
 
 | Id | Item | Where | Why cleared |
 |---|---|---|---|
-| `S-894b39` | Possible SQL injection vector through string-based query construction. | `app/app.py:91` | The SQL text is built only from fixed strings in app.py; every visitor value is a bound ? parameter, and the sort direction is 'ASC' or 'DESC' chosen in code. |
-| `S-6b6793` | Possible SQL injection vector through string-based query construction. | `app/app.py:93` | The SQL text is built only from fixed strings in app.py; every visitor value is a bound ? parameter, and the sort direction is 'ASC' or 'DESC' chosen in code. |
-| `S-4d6f3d` | Possible SQL injection vector through string-based query construction. | `app/app.py:94` | The SQL text is built only from fixed strings in app.py; every visitor value is a bound ? parameter, and the sort direction is 'ASC' or 'DESC' chosen in code. |
+| `S-1e9b43` | Possible SQL injection vector through string-based query construction. | `app/app.py:98` | The SQL text is built only from fixed strings in app.py; every visitor value is a bound ? parameter, and the sort direction is 'ASC' or 'DESC' chosen in code. |
+| `S-894b39` | Possible SQL injection vector through string-based query construction. | `app/app.py:112` | The SQL text is built only from fixed strings in app.py; every visitor value is a bound ? parameter, and the sort direction is 'ASC' or 'DESC' chosen in code. |
+| `S-6b6793` | Possible SQL injection vector through string-based query construction. | `app/app.py:114` | The SQL text is built only from fixed strings in app.py; every visitor value is a bound ? parameter, and the sort direction is 'ASC' or 'DESC' chosen in code. |
+| `S-4d6f3d` | Possible SQL injection vector through string-based query construction. | `app/app.py:115` | The SQL text is built only from fixed strings in app.py; every visitor value is a bound ? parameter, and the sort direction is 'ASC' or 'DESC' chosen in code. |
 | `S-0855ad` | Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected. | `tools/cdx_pull.py:26` | tools/cdx_pull.py builds the URL from the constant https://web.archive.org CDX address; no visitor input, and the script is run by hand. |
 
 </details>
 
 ## Accessibility (WCAG 2.2 AA)
 
-### `A-c9892b` The skip link drops the visitor's search and filters
+No open items.
 
-- **Must fix** · found by review · WCAG 2.4.1
-- **Where:** `app/templates/base.html:12`
-
-```text
-On /?q=cuba&year=2024, activating 'Skip to content' loaded /#main: the unfiltered front page.
-```
-
-**Recommended fix:** Keep the query string: href="{{ request.full_path.lstrip('/').rstrip('?') or './' }}#main".
-
-<details><summary>Manual checklist (33 pass, 1 fail, 17 n/a)</summary>
+<details><summary>Manual checklist (34 pass, 0 fail, 17 n/a)</summary>
 
 | Item | Result | Note |
 |---|---|---|
@@ -108,7 +109,7 @@ On /?q=cuba&year=2024, activating 'Skip to content' loaded /#main: the unfiltere
 | 2.1.2 No keyboard trap | pass | Only native links, inputs, selects and a button. |
 | 2.4.3 Focus order | pass | Only native links, inputs, selects and a button. |
 | 4.1.2 Name, role, value | pass | Only native links, inputs, selects and a button. |
-| 2.4.1 Bypass blocks | fail | A skip link exists, but on a search or year view it reloads the page without the search. |
+| 2.4.1 Bypass blocks | pass | Skip link tested on /?q=cuba&year=2024: it lands on #main with the search kept. Landmarks are present. |
 | 2.4.7 Focus visible | pass | Visible outline on focus, seen in the browser; no sticky header or footer. |
 | 2.4.11 Focus not obscured | pass | Visible outline on focus, seen in the browser; no sticky header or footer. |
 | 2.5.8 Target size | pass | Buttons and tiles are over 24 px; smaller links are inline in text or spaced apart. |
@@ -146,4 +147,8 @@ On /?q=cuba&year=2024, activating 'Skip to content' loaded /#main: the unfiltere
 
 </details>
 
-<!-- explorer-checks:state {"passing": false, "date": "2026-12-28", "commit": "37dc1de9f9754cd4edf368b6e27463935d060a57", "open": ["A-c9892b"], "titles": {"A-c9892b": "The skip link drops the visitor's search and filters"}} -->
+## Fixed since the last run
+
+- `A-c9892b` The skip link drops the visitor's search and filters
+
+<!-- explorer-checks:state {"passing": true, "date": "2026-12-28", "commit": "cbd5d75bac8000faafadfeb09df2c0bbc9fea9ec", "open": [], "titles": {}} -->
