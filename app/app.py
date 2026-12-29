@@ -150,8 +150,12 @@ def sitemap():
 def headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Content-Security-Policy"] = ("default-src 'self'; style-src 'self'; frame-ancestors 'self'; "
-                                                   "base-uri 'self'; form-action 'self'")
+    # The script hash and apollo.archive.org are the studio's analytics tag, added by its web server.
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; style-src 'self'; "
+        "script-src 'self' 'sha256-oUkQpwr/1oQ3HOVfTwJZKFLjHZ6JN9btp5Uy2f2K7Cg=' https://apollo.archive.org; "
+        "connect-src 'self' https://apollo.archive.org; img-src 'self' https://apollo.archive.org; "
+        "frame-ancestors 'self'; base-uri 'self'; form-action 'self'")
     return response
 
 
