@@ -45,7 +45,7 @@ def wait_turn():
         time.sleep(min(start - now, 5))
 
 
-def refused():
+def refused(why):
     """The server says slow down: everyone waits, longer each time in a row."""
     global refusals, pause_until
     with lock:
@@ -54,7 +54,7 @@ def refused():
         refusals += 1
         pause = min(120 * 2 ** (refusals - 1), 3600)
         pause_until = time.time() + pause
-    print("refused; pausing %d seconds" % pause, flush=True)
+    print(time.strftime("%F %T"), "refused (%s); pausing %d seconds" % (why, pause), flush=True)
 
 
 def first(pattern, text):
@@ -112,12 +112,12 @@ def fetch(job):
             return (num, url, ts, 200) + row
         except urllib.error.HTTPError as error:
             if error.code == 429 or error.code >= 500:
-                refused()
+                refused("HTTP %d for %s" % (error.code, url))
                 continue
             return (num, url, ts, error.code, "", "", "", "", "", "")
         except urllib.error.URLError as error:
             if isinstance(error.reason, ConnectionRefusedError):
-                refused()
+                refused("connection refused")
             else:
                 time.sleep(20 * (attempt + 1))
         except (OSError, zlib.error, ValueError) as error:
@@ -151,7 +151,7 @@ def main(cdxdir, out):
                 if row:
                     db.execute("INSERT OR REPLACE INTO pages VALUES (?,?,?,?,?,?,?,?,?,?)", row)
                     count += 1
-            db.commit()
+                    db.commit()
             if start % 600 == 0:
                 print(time.strftime("%F %T"), "%d read in this run" % count, flush=True)
     print("done: %d read, %d left for a later run" % (count, len(todo) - count), flush=True)
